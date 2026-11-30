@@ -10,11 +10,11 @@ public static class Initialization
 
     private static void CreateStudents()
     {
-        s_dal!.Student.Create(new Student(12345679, "ישראל ישראלי", 101, 85));
-        s_dal.Student.Create(new Student(234567890, "משה כהן", 101, 90));
-        s_dal.Student.Create(new Student(345678901, "דוד לוי", 102, 78));
-        s_dal.Student.Create(new Student(456789012, "אברהם אברהמי", 102, 95));
-        s_dal.Student.Create(new Student(567890123, "יעקב יעקבי", 103, 88));
+        s_dal!.Student.Create(new Student(12345679,"", "ישראל ישראלי", 101, 85));
+        s_dal.Student.Create(new Student(234567890,"", "משה כהן", 101, 90));
+        s_dal.Student.Create(new Student(345678901,"", "דוד לוי", 102, 78));
+        s_dal.Student.Create(new Student(456789012,"", "אברהם אברהמי", 102, 95));
+        s_dal.Student.Create(new Student(567890123,"", "יעקב יעקבי", 103, 88));
     }
 
     private static void CreateTest()

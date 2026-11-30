@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 
-namespace BL.BO
+namespace BL.BO;
+
+public record AnsToStudent
+   (
+       int AnswerId,
+       int SelectedAnswerId
+   )
 {
-    internal class AnsToStudent
-    {
-    }
+    // Empty constructor (no parameters) - required according to the instructions
+    public AnsToStudent() : this(0, 0) { }
 }

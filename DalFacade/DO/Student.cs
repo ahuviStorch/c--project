@@ -1,5 +1,7 @@
 
 
+using DalApi;
+
 namespace DO;
 
 public record Student
@@ -12,14 +14,7 @@ public record Student
 )
 {
     // Empty constructor (no parameters) - required according to the instructions
-    public Student() : this(0,string.Empty, string.Empty, 0, 0) { }
-    //public Student(int Id, string name,string code, int TestId, int Mark)
-    //{
-    //    this.Id = Id;
-    //    this.Name = name;
-    //    this.Test_Id = TestId;
-    //    this.Mark = Mark;
-    //    this.code = Id+""+TestId;
-    //}
-
+    public Student() : this(0, string.Empty, string.Empty, 0, 0) {
+        code = Id + "" + Test_Id;
+    }
 }

@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 
-namespace BL.BO
+namespace BL.BO;
+
+public record Test(int Id, Subject Sub, DateTime Date, int QuestNum)
 {
-    internal class Test
-    {
-    }
+    public Test() : this(0, Subject.Math, DateTime.Now, 0) { }
 }
