@@ -1,8 +1,8 @@
 ﻿using DalApi;
-using DalFacade.DO;
 using DO;
 using Tools;
 using System.Linq;
+
 
 namespace Dal;
 
@@ -20,7 +20,7 @@ internal class AnsToStudentImplementation : IAnsToStudent
                 if (existingAns is null)
         {
             LogManager.write("DalList", "Delete", "\t\terror!!: delete ans to student failed\n");
-            throw new DalIdNotFound($"AnsToStudent record with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"AnsToStudent record with ID {id} does not exist.");
         }
 
         DataSource.AnsToStudents.Remove(existingAns);
@@ -28,22 +28,16 @@ internal class AnsToStudentImplementation : IAnsToStudent
     }
 
     // create
-    public int Create(AnsToStudent item)
-    {
-        LogManager.write("DalList", "Create", $"Creating AnsToStudent record with ID {item.id}.");
-        AnsToStudent? existingAns = (from ans in DataSource.AnsToStudents
-                                     where ans?.id == item.id
-                                     select ans).FirstOrDefault();
-        if (existingAns is not null)
-        {
-            LogManager.write("DalList", "Create", "\t\terror!!: create ans to student failed\n");
-            throw new DalIdAlreadyExist($"AnsToStudent record with ID {item.id} already exists.");
-        }
-        DataSource.AnsToStudents.Add(item);
-        LogManager.write("DalList", "Create", $"Successfully created AnsToStudent record with ID {item.id}.");
-                return item.id; 
+public int Create(AnsToStudent item)
+{
+    LogManager.write("DalList", "Create", $"Creating AnsToStudent record with ID {item.id}.");
 
-    }
+    AnsToStudent newItem = item with { id = DataSource.Config.NextAnsToStudentId };
+    DataSource.AnsToStudents.Add(newItem);
+
+    LogManager.write("DalList", "Create", $"Successfully created AnsToStudent record with ID {newItem.id}.");
+    return newItem.id;
+}
 
     // read
     public AnsToStudent? Read(Func<AnsToStudent, bool> filter)
@@ -68,7 +62,7 @@ internal class AnsToStudentImplementation : IAnsToStudent
                                      select item).FirstOrDefault();
         if (ans is null){
             LogManager.write("DalList", "Read", $"\t\terror!!: read ans to student failed\n");
-            throw new DalIdNotFound($"AnsToStudent record with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"AnsToStudent record with ID {id} does not exist.");
         }
         else
             LogManager.write("DalList", "Read", $"Successfully read AnsToStudent record.");
@@ -96,7 +90,7 @@ internal class AnsToStudentImplementation : IAnsToStudent
                                      select ans).FirstOrDefault();
         if (existingAns is null){
             LogManager.write("DalList", "Update", "\t\terror!!: update ans to student failed\n");
-            throw new DalIdNotFound($"AnsToStudent record with ID {item.id} does not exist.");
+            throw new DalIdNotFoundException($"AnsToStudent record with ID {item.id} does not exist.");
         }
         DataSource.AnsToStudents.Remove(existingAns);
         DataSource.AnsToStudents.Add(item);

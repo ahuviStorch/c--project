@@ -1,14 +1,11 @@
-﻿
-namespace BL.BO;
+﻿namespace BL.BO;
 
-
-public record Answer
-(
-    int Id,
-int QuestionId,
-    string Content,
-    bool correctAns
-)
+public class Answer
 {
-    public Answer() : this(0, 0, string.Empty,false) { }
+    public int Id { get; init; }
+    public int QuestionId { get; init; }
+    public string Content { get; init; } = string.Empty;
+    public bool CorrectAns { get; init; }
+
+    public override string ToString() => this.ToStringProperty();
 }

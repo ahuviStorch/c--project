@@ -15,7 +15,7 @@ internal class QuestionImplementation : IQuestion
                                      select q).FirstOrDefault();
         if (existingQuestion is null){
             LogManager.write("DalList", "Delete", "\t\terror!!: delete question failed\n");
-            throw new DalIdNotFound($"Question with ID {id} does not exist.");}
+            throw new DalIdNotFoundException($"Question with ID {id} does not exist.");}
         DataSource.Questions.Remove(existingQuestion);
         LogManager.write("DalList", "Delete", $"Successfully deleted Question record with ID {id}.");
     }
@@ -55,7 +55,7 @@ internal class QuestionImplementation : IQuestion
         if (question is null)
         {
             LogManager.write("DalList", "Read", $"\t\terror!!: read question failed\n");
-            throw new DalIdNotFound($"Question with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Question with ID {id} does not exist.");
         }
         else
             LogManager.write("DalList", "Read", $"Successfully read Question record.");
@@ -83,7 +83,7 @@ internal class QuestionImplementation : IQuestion
                                      select q).FirstOrDefault();
         if (existingQuestion is null){
             LogManager.write("DalList", "Update", "\t\terror!!: update question failed\n");
-            throw new DalIdNotFound($"Question with ID {item.Id} does not exist.");
+            throw new DalIdNotFoundException($"Question with ID {item.Id} does not exist.");
         }
 
         DataSource.Questions.Remove(existingQuestion);

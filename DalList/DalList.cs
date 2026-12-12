@@ -1,7 +1,7 @@
 ﻿
 
 using DalApi;
-using DalFacade.DO;
+using DO;
 using System.ComponentModel;
 
 namespace Dal;

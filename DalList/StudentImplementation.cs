@@ -17,7 +17,7 @@ internal class StudentImplementation : IStudent
                                     select s).FirstOrDefault();
         if (existingStudent is not null){
             LogManager.write("DalList", "Create", "\t\terror!!: create student failed\n");
-            throw new DalIdAlreadyExist($"Student with ID {item.Id} already exists.");
+            throw new DalIdAlreadyExistException($"Student with ID {item.Id} already exists.");
         }
 
         DataSource.Students.Add(item);
@@ -47,7 +47,7 @@ internal class StudentImplementation : IStudent
                              select s).FirstOrDefault();
         if (student is null){
             LogManager.write("DalList", "Read", $"\t\terror!!: read student failed\n");
-            throw new DalIdNotFound($"Student with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Student with ID {id} does not exist.");
         }
         else
             LogManager.write("DalList", "Read", $"Successfully read Student record.");
@@ -73,7 +73,7 @@ internal class StudentImplementation : IStudent
                                      select s).FirstOrDefault();
         if (existingStudent is null){
             LogManager.write("DalList", "Update", "\t\terror!!: update student failed\n");
-            throw new DalIdNotFound($"Student with ID {item.Id} does not exist.");
+            throw new DalIdNotFoundException($"Student with ID {item.Id} does not exist.");
         }
         DataSource.Students.Remove(existingStudent);
         DataSource.Students.Add(item);
@@ -89,7 +89,7 @@ internal class StudentImplementation : IStudent
                                      select s).FirstOrDefault();
         if (existingStudent is null){
             LogManager.write("DalList", "Delete", "\t\terror!!: delete student failed\n");
-            throw new DalIdNotFound($"Student with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Student with ID {id} does not exist.");
         }
 
         DataSource.Students.Remove(existingStudent);

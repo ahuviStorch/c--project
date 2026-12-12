@@ -1,94 +1,102 @@
 ﻿namespace DalTest;
 
 using DalApi;
-using DalFacade.DO;
 using DO;
 
 public static class Initialization
 {
     private static IDal? s_dal;
 
-    private static void CreateStudents()
+    private static void CreateTests()
     {
-        s_dal!.Student.Create(new Student(12345679,"", "ישראל ישראלי", 101, 85));
-        s_dal.Student.Create(new Student(234567890,"", "משה כהן", 101, 90));
-        s_dal.Student.Create(new Student(345678901,"", "דוד לוי", 102, 78));
-        s_dal.Student.Create(new Student(456789012,"", "אברהם אברהמי", 102, 95));
-        s_dal.Student.Create(new Student(567890123,"", "יעקב יעקבי", 103, 88));
+        // מבחן 1000: עבר  |  מבחן 1001: עתידי  |  מבחן 1002: עתידי  |  מבחן 1003: עבר  |  מבחן 1004: עתידי
+
+        s_dal!.Test.Create(new Test(0, Subject.Math, new DateTime(2026, 9, 10), 3));
+        s_dal.Test.Create(new Test(0, Subject.Math, DateTime.Now.AddDays(7), 3));
+        s_dal.Test.Create(new Test(0, Subject.Science, DateTime.Now.AddDays(14), 3));
+        s_dal.Test.Create(new Test(0, Subject.English, new DateTime(2026, 10, 5), 3));
+        s_dal.Test.Create(new Test(0, Subject.English, DateTime.Now.AddDays(21), 3));
     }
 
-    private static void CreateTest()
+    private static void CreateStudents()
     {
-        s_dal!.Test.Create(new Test(0, Subject.Math, DateTime.Now.AddDays(7), 5));
-        s_dal.Test.Create(new Test(0, Subject.Science, DateTime.Now.AddDays(14), 5));
-        s_dal.Test.Create(new Test(0, Subject.English, DateTime.Now.AddDays(21), 5));
-        s_dal.Test.Create(new Test(0, Subject.Math, DateTime.Now.AddDays(28), 5));
-        s_dal.Test.Create(new Test(0, Subject.Science, DateTime.Now.AddDays(35), 5));
+        // ← החלף את "שם מלא 1" בשם האמיתי שלך
+        // תלמיד 1: כבר עבר מבחן (1000) עם ציון 55 — לא עבר, מבחן 1001 מחכה לו
+        s_dal!.Student.Create(new Student(12345679, "", "ישראל ישראלי", 1001, 55));
+
+        // ← החלף את "שם מלא 2" בשם האמיתי שלך
+        // תלמיד 2: כבר עבר מבחן (1000) עם ציון 92 — עבר, מבחן 1001 לא יוצג לו
+        s_dal.Student.Create(new Student(234567890, "", "משה כהן", 1001, 92));
+
+        // ← החלף את "שם מלא 3" בשם האמיתי שלך
+        // תלמיד 3: מבחן אנגלית (1004) עתידי
+        s_dal.Student.Create(new Student(345678901, "", "דוד לוי", 1004, 0));
     }
 
     private static void CreateQuestions()
     {
-        // מתמטיקה
-        s_dal!.Question.Create(new Question(0, Subject.Math, "כמה זה 2 + 2?", 1));
-        s_dal.Question.Create(new Question(0, Subject.Math, "כמה זה 100 לחלק ל-4?", 7));
-        s_dal.Question.Create(new Question(0, Subject.Math, "מה נגזרת של X^2?", 2));
+        var bl = BL.BlApi.Factory.Get();
 
-        // מדעים
-        s_dal.Question.Create(new Question(0, Subject.Science, "מה נקודת הקיפאון של המים במעלות צלזיוס?", 8));
-        s_dal.Question.Create(new Question(0, Subject.Science, "מהו הסימון הכימי של מים?", 9));
+        // <<< מתמטיקה >>>
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
+            "כמה זה 2 + 2?",
+            new[] { "4", " 3", "5", "22" }, correctIndex: 0));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
+            "מה נגזרת של X^2?",
+            new[] { "x", "2", "2x", "x^2" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
+            "כמה זה 100 לחלק ל-4?",
+            new[] { "100", "25", "1", "22" }, correctIndex: 1));
+
+        // <<< מדעים >>>
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
+           "מה נקודת הקיפאון של המים במעלות צלזיוס?",
+            new[] { "0", "100", "-10", "25" }, correctIndex: 0));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
+ "מהו הסימון הכימי של מים?", 
+  new[] { "CO2", "H2O", "O2", "NaCl" }, correctIndex: 1));
+
+      
+        // <<< אנגלית >>>
+        bl.Question.Create(QuestionOf(BL.BO.Subject.English,
+            "check your knounledg",
+            new[] { "sleep", "learning", " learning", "ball" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.English,
+            "מה זה software",
+            new[] { "תוכנה", "שעון", "מבחן", " חלום" }, correctIndex: 0));
     }
 
-    private static void CreateAnswers()
+    // בונה BO.Question — ואינדקס הנכונה מומר ל-Id אמיתי ע"י ה-BL
+    private static BL.BO.Question QuestionOf(
+        BL.BO.Subject sub, string content, string[] answers, int correctIndex)
+        => new BL.BO.Question
+        {
+            Sub = sub,
+            content = content,
+            correcctAns = correctIndex,
+            answers = answers.Select(a => new BL.BO.Answer { Content = a }).ToList()
+        };
+
+    private static void CreateAnswersToStudents()
     {
-        // תשובות לשאלה הראשונה (מזהה שאלה 1000 - "כמה זה 2 + 2?")
-        s_dal!.Answer.Create(new Answer(0, 1000, "4"));
-        s_dal.Answer.Create(new Answer(0, 1000, "3"));
-        s_dal.Answer.Create(new Answer(0, 1000, "5"));
-        s_dal.Answer.Create(new Answer(0, 1000, "22"));
-
-        // תשובות לשאלה 1001 ("מה נגזרת של X^2?")
-        s_dal.Answer.Create(new Answer(0, 1001, "2x"));
-        s_dal.Answer.Create(new Answer(0, 1001, "x"));
-        s_dal.Answer.Create(new Answer(0, 1001, "x^2"));
-        s_dal.Answer.Create(new Answer(0, 1001, "2"));
-
-        // תשובות לשאלה 1006 ("כמה זה 100 לחלק ל-4?")
-        s_dal.Answer.Create(new Answer(0, 1006, "25"));
-        s_dal.Answer.Create(new Answer(0, 1006, "100"));
-        s_dal.Answer.Create(new Answer(0, 1006, "1"));
-        s_dal.Answer.Create(new Answer(0, 1006, "22"));
-
-        // תשובות לשאלה 1007 ("מה נקודת הקיפאון של המים?")
-        s_dal.Answer.Create(new Answer(0, 1007, "0"));
-        s_dal.Answer.Create(new Answer(0, 1007, "100"));
-        s_dal.Answer.Create(new Answer(0, 1007, "-10"));
-        s_dal.Answer.Create(new Answer(0, 1007, "25"));
-
-        // תשובות לשאלה 1008 ("מהו הסימון הכימי של מים?")
-        s_dal.Answer.Create(new Answer(0, 1008, "H2O"));
-        s_dal.Answer.Create(new Answer(0, 1008, "CO2"));
-        s_dal.Answer.Create(new Answer(0, 1008, "O2"));
-        s_dal.Answer.Create(new Answer(0, 1008, "NaCl"));
-    }
-
-    private static void CreateStudentQuestions()
-    {
-        // התשובות שנבחרו ע"י תלמידים במבחנים שונים
-        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12349, 100, 1000, 1));
-        s_dal.AnsToStudent.Create(new AnsToStudent(1, 1234569, 100, 1001, 5));
-        s_dal.AnsToStudent.Create(new AnsToStudent(2, 23456890, 100, 1000, 1));
-        s_dal.AnsToStudent.Create(new AnsToStudent(3, 345678901, 101, 1007, 9));
-        s_dal.AnsToStudent.Create(new AnsToStudent(4, 456789012, 101, 1007, 9));
+        // תלמיד 1 ענה על מבחן מתמטיקה 1000 (3 שאלות)
+        // שאלות מתמטיקה: 1000, 1001, 1002
+        // תשובות נכונות בהתאמה: 1000, 1006, 1009
+        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1000, 1000)); // שאלה 1000 → נכונה
+        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1001, 1006)); // שאלה 1001 → שגויה
+        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1002, 1009)); // שאלה 1002 → שגויה
     }
 
     public static void Initialize()
     {
         s_dal = DalApi.Factory.Get;
-
+        CreateTests();
         CreateStudents();
-        CreateTest();
         CreateQuestions();
-        CreateAnswers();
-        CreateStudentQuestions();
+        CreateAnswersToStudents();
     }
 }

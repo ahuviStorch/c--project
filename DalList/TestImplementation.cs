@@ -15,7 +15,7 @@ internal class TestImplementation : ITest
                                select t).FirstOrDefault();
         if (existingTest is null){
             LogManager.write("DalList", "Delete", "\t\terror!!: delete test failed\n");
-            throw new DalIdNotFound($"Test with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Test with ID {id} does not exist.");
         }
         DataSource.Tests.Remove(existingTest);
         LogManager.write("DalList", "Delete", $"Successfully deleted Test record with ID {id}.");
@@ -54,7 +54,7 @@ internal class TestImplementation : ITest
                       select t).FirstOrDefault();
         if (test is null){
             LogManager.write("DalList", "Read", $"\t\terror!!: read test failed\n");
-            throw new DalIdNotFound($"Test with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Test with ID {id} does not exist.");
         }
         else
             LogManager.write("DalList", "Read", $"Successfully read Test record.");
@@ -81,7 +81,7 @@ internal class TestImplementation : ITest
                                select t).FirstOrDefault();
         if (existingTest is null){
             LogManager.write("DalList", "Update", "\t\terror!!: update test failed\n");
-            throw new DalIdNotFound($"Test with ID {item.Id} does not exist.");
+            throw new DalIdNotFoundException($"Test with ID {item.Id} does not exist.");
         }
         DataSource.Tests.Remove(existingTest);
         DataSource.Tests.Add(item);

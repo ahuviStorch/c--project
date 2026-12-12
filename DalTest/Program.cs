@@ -1,5 +1,4 @@
 ﻿using DalApi;
-using DalFacade.DO;
 using DalTest;
 using DO;
 using Tools;
@@ -50,12 +49,12 @@ internal class Program
             }
         }
 
-        catch (DalIdNotFound ex)
+        catch (DalIdNotFoundException ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
             LogManager.write("DalTest", "Main", $"Error: {ex.Message}");
         }
-        catch (DalIdAlreadyExist ex)
+        catch (DalIdAlreadyExistException ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
             LogManager.write("DalTest", "Main", $"Error: {ex.Message}");
@@ -134,13 +133,13 @@ internal class Program
                         break;
                 }
             }
-            catch (DalIdNotFound ex)
+            catch (DalIdNotFoundException  ex)
             {
                 // הפעולה לא בוצעה כי המזהה המבוקש לא קיים (בקריאה / עדכון / מחיקה)
                 Console.WriteLine($"Error: {ex.Message}");
                 LogManager.write("DalTest", "crudMenu", $"Id not found in {entityName}: {ex.Message}");
             }
-            catch (DalIdAlreadyExist ex)
+            catch (DalIdAlreadyExistException ex)
             {
                 // הפעולה לא בוצעה כי קיים כבר רשומה עם אותו מזהה (ביצירה)
                 Console.WriteLine($"Error: {ex.Message}");
@@ -219,7 +218,7 @@ internal class Program
         int test_id = ReadInt();
         Console.WriteLine("insert mark");
         int mark = ReadInt();
-        return new Student(id, name, test_id, mark);
+        return new Student(id, name, "",test_id, mark);
     }
 
     public static Answer AskAnswer()

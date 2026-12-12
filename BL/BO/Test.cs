@@ -1,8 +1,11 @@
-﻿
+﻿namespace BL.BO;
 
-namespace BL.BO;
-
-public record Test(int Id, Subject Sub, DateTime Date, int QuestNum)
+public class Test
 {
-    public Test() : this(0, Subject.Math, DateTime.Now, 0) { }
+    public int Id { get; init; }
+    public Subject Sub { get; init; }
+    public DateTime Date { get; init; }
+    public int QuestNum { get; init; }
+
+    public override string ToString() => this.ToStringProperty();
 }

@@ -39,7 +39,7 @@ internal class AnswerImplementation : IAnswer
                            select a).FirstOrDefault();
         if (answer is null){
             LogManager.write("DalList", "Read", $"\t\terror!!: read answer failed\n"); 
-            throw new DalIdNotFound($"Answer with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Answer with ID {id} does not exist.");
         }
         else
             LogManager.write("DalList", "Read", $"Successfully read Answer record.");
@@ -64,7 +64,7 @@ internal class AnswerImplementation : IAnswer
                                    select a).FirstOrDefault();
         if (existingAnswer is null){
             LogManager.write("DalList", "Update", "\t\terror!!: update answer failed\n");   
-            throw new DalIdNotFound($"Answer with ID {item.Id} does not exist.");
+            throw new DalIdNotFoundException($"Answer with ID {item.Id} does not exist.");
         }
         DataSource.Answers.Remove(existingAnswer);
         DataSource.Answers.Add(item);
@@ -81,7 +81,7 @@ internal class AnswerImplementation : IAnswer
                                    select a).FirstOrDefault();
         if (existingAnswer is null){
             LogManager.write("DalList", "Delete", "\t\terror!!: delete answer failed\n");
-            throw new DalIdNotFound($"Answer with ID {id} does not exist.");
+            throw new DalIdNotFoundException($"Answer with ID {id} does not exist.");
         }
         DataSource.Answers.Remove(existingAnswer);
         LogManager.write("DalList", "Delete", $"Successfully deleted Answer record with ID {id}.");

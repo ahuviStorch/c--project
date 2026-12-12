@@ -1,21 +1,13 @@
-﻿
+﻿namespace BL.BO;
 
-using System.Collections;
-
-namespace BL.BO;
-public record Student
-(
-    int Id,
-    string code,
-    string Name,
-    int Test_Id,
-    int Mark,
-    List<AnsToStudent> questions
-)
+public class Student
 {
-    // Empty constructor (no parameters) - required according to the instructions
-    public Student() : this(0, string.Empty, string.Empty, 0, 0, new List<AnsToStudent>()) {
-        code = Id + "" + Test_Id;
-    }
+    public int Id { get; init; }
+    public string code { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+    public int Test_Id { get; init; }
+    public int Mark { get; init; }
+    public List<QuestionForStudent> questions { get; init; } = new();
+
+    public override string ToString() => this.ToStringProperty();
 }
-   
