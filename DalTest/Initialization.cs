@@ -117,8 +117,8 @@ public static class Initialization
         // תלמיד 1 ענה על מבחן מתמטיקה 1000 (3 שאלות)
         // שאלות מתמטיקה: 1000, 1001, 1002
         // תשובות נכונות בהתאמה: 1000, 1006, 1009
-        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12345677, 1000, 1000, 1000)); // שאלה 1000 → נכונה
-        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345678, 1000, 1001, 1006)); // שאלה 1001 → שגויה
+        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1000, 1000)); // שאלה 1000 → נכונה
+        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1001, 1006)); // שאלה 1001 → שגויה
         s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1002, 1009)); // שאלה 1002 → שגויה
     }
 
