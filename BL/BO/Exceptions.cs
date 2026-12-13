@@ -1,6 +1,5 @@
 ﻿
-namespace BO;
-
+namespace BL.BO;
 [Serializable]
 public class BlIdNotFoundException : Exception
 {

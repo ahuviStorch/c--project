@@ -40,7 +40,7 @@ public static class Initialization
         // <<< מתמטיקה >>>
         bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
             "כמה זה 2 + 2?",
-            new[] { "4", " 3", "5", "22" }, correctIndex: 0));
+            new[] { "4", "3", "5", "22" }, correctIndex: 0));
 
         bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
             "מה נגזרת של X^2?",
@@ -50,24 +50,55 @@ public static class Initialization
             "כמה זה 100 לחלק ל-4?",
             new[] { "100", "25", "1", "22" }, correctIndex: 1));
 
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
+            "מהו השורש הריבועי של 81?",
+            new[] { "7", "8", "9", "18" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Math,
+            "אם 3x = 15, כמה שווה x?",
+            new[] { "3", "5", "12", "45" }, correctIndex: 1));
+
         // <<< מדעים >>>
         bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
-           "מה נקודת הקיפאון של המים במעלות צלזיוס?",
+            "מה נקודת הקיפאון של המים במעלות צלזיוס?",
             new[] { "0", "100", "-10", "25" }, correctIndex: 0));
 
         bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
- "מהו הסימון הכימי של מים?", 
-  new[] { "CO2", "H2O", "O2", "NaCl" }, correctIndex: 1));
+            "מהו הסימון הכימי של מים?",
+            new[] { "CO2", "H2O", "O2", "NaCl" }, correctIndex: 1));
 
-      
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
+            "איזה כוכב לכת הוא הקרוב ביותר לשמש?",
+            new[] { "נוגה", "מאדים", "כוכב חמה", "כדור הארץ" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
+            "איזה גז צמחים קולטים בתהליך הפוטוסינתזה?",
+            new[] { "חמצן", "חנקן", "פחמן דו-חמצני", "מימן" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.Science,
+            "מהו האיבר הגדול ביותר בגוף האדם?",
+            new[] { "הכבד", "המוח", "העור", "הלב" }, correctIndex: 2));
+
         // <<< אנגלית >>>
         bl.Question.Create(QuestionOf(BL.BO.Subject.English,
-            "check your knounledg",
-            new[] { "sleep", "learning", " learning", "ball" }, correctIndex: 2));
+            "Choose the correct word: I like ___ new things.",
+            new[] { "sleep", "learning", "learns", "ball" }, correctIndex: 1));
 
         bl.Question.Create(QuestionOf(BL.BO.Subject.English,
-            "מה זה software",
-            new[] { "תוכנה", "שעון", "מבחן", " חלום" }, correctIndex: 0));
+            "מה הפירוש של המילה software?",
+            new[] { "תוכנה", "חומרה", "מבחן", "חלום" }, correctIndex: 0));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.English,
+            "מה הפירוש של המילה knowledge?",
+            new[] { "הצלחה", "ידע", "זיכרון", "מהירות" }, correctIndex: 1));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.English,
+            "Which word is the opposite of 'expensive'?",
+            new[] { "Rich", "Fast", "Cheap", "Heavy" }, correctIndex: 2));
+
+        bl.Question.Create(QuestionOf(BL.BO.Subject.English,
+            "Complete the sentence: She ___ to school every morning.",
+            new[] { "go", "going", "goes", "gone" }, correctIndex: 2));
     }
 
     // בונה BO.Question — ואינדקס הנכונה מומר ל-Id אמיתי ע"י ה-BL
@@ -86,8 +117,8 @@ public static class Initialization
         // תלמיד 1 ענה על מבחן מתמטיקה 1000 (3 שאלות)
         // שאלות מתמטיקה: 1000, 1001, 1002
         // תשובות נכונות בהתאמה: 1000, 1006, 1009
-        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1000, 1000)); // שאלה 1000 → נכונה
-        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1001, 1006)); // שאלה 1001 → שגויה
+        s_dal!.AnsToStudent.Create(new AnsToStudent(0, 12345677, 1000, 1000, 1000)); // שאלה 1000 → נכונה
+        s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345678, 1000, 1001, 1006)); // שאלה 1001 → שגויה
         s_dal.AnsToStudent.Create(new AnsToStudent(0, 12345679, 1000, 1002, 1009)); // שאלה 1002 → שגויה
     }
 

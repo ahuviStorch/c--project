@@ -11,30 +11,41 @@ internal class StudentImplementation : BlApi.IStudent
     private DalApi.IDal _dal = DalApi.Factory.Get;
     public int CheckTest(BO.Student student)
     {
-        if (student == null) throw new ArgumentNullException(nameof(student));
-
-        DO.Student? doStudent = _dal.Student.Read(student.Id)
-            ?? throw new Exception($"Student with ID {student.Id} does not exist.");
+        if (student is null) throw new BL.BO.BlWrongInputException("Student cannot be null.");
+        DO.Student? doStudent;
+        try
+        {
+            doStudent = _dal.Student.Read(student.Id)??
+                throw new BL.BO.BlIdNotFoundException($"Student with ID {student.Id} does not exist.");
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Student with ID {student.Id} does not exist.", ex);
+        }
 
         if (student.questions == null || student.questions.Count == 0)
         {
             _dal.Student.Update(doStudent with { Mark = 0 });
                     return 0;
-
         }
 
         int correctAnswersCount = 0;
 
         foreach (var q in student.questions)
         {
-
-
-            DO.Question? doQuestion = _dal.Question.Read(q.QuestionId)
-                ?? throw new Exception($"Question with ID {q.QuestionId} does not exist.");
-
+            DO.Question? doQuestion;
+            try
+            {
+                doQuestion = _dal.Question.Read(q.QuestionId)
+                    ?? throw new BL.BO.BlIdNotFoundException($"Question with ID {q.QuestionId} does not exist.");
+            }
+            catch (DO.DalIdNotFoundException ex)
+            {
+                throw new BL.BO.BlIdNotFoundException($"Question with ID {q.QuestionId} does not exist.", ex);
+            }
             if (q.SelectedAnswerId == doQuestion.correcctAns)
                 correctAnswersCount++;
-            _dal.AnsToStudent.Create(q.ToDO(student.Id, doStudent.Test_Id));
+            _dal.AnsToStudent.Create(q.ToDO(student.Id, student.Test_Id));
 
 
         }
@@ -47,50 +58,77 @@ internal class StudentImplementation : BlApi.IStudent
 
     public int Create(BO.Student student)
     {
-        if (student is null) throw new ArgumentNullException(nameof(student));
-        _dal.Student.Create(student.ToDO());
-        return student.Id;
+        if (student is null) throw new BL.BO.BlWrongInputException("Student cannot be null.");
+        try
+        {
+            _dal.Student.Create(student.ToDO());
+            return student.Id;
+        }
+
+catch (DO.DalIdAlreadyExistException ex)
+        {
+            throw new BL.BO.BlIdAlreadyExistException($"Student with ID {student.Id} already exists.", ex);
+            }
+        
     }
 
     public void Delete(int id)
     {
-        _dal.Student.Delete(id);
+        try
+        {
+            _dal.Student.Delete(id);
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Student with ID {id} does not exist.", ex);
+        }
     }
 
  public List<BO.Test> GetTestsForStudent(int studentId)
 {
-List<DO.Student?> listStudents = _dal.Student
-.ReadAll(s => s is not null && s.Id == studentId && s.Mark < 70)
-.ToList();
+        var listStudents = _dal.Student
+        .ReadAll(s => s is not null && s.Id == studentId && s.Mark < 70);
 
-List<BO.Test> result = new List<BO.Test>();
-foreach (var student in listStudents)
-        {
-             DO.Test? test = _dal.Test.Read(student!.Test_Id);
-             if(test is not null && test.Date > DateTime.Now)
-             result.Add(test.ToBO());
-        }
-        return result;
+        var query = from s in listStudents
+                    select _dal.Test.Read(t => t is not null && t.Id == s!.Test_Id);
+                   
+         return (from test in query
+                    where test is not null && test.Date > DateTime.Now
+                    select test.ToBO()).ToList();
 
 }
 
     public BO.Student? Read(int id)
     {
-       return _dal.Student.Read(id)?.ToBO();
+        try
+        {
+            return _dal.Student.Read(id)?.ToBO();
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Student with ID {id} does not exist.", ex);
+        }
     }
 
     public List<BO.Student?> ReadAll(Func<BO.Student, bool>? filter = null)
     {
-        return _dal.Student.ReadAll(filter == null ? null : (Func<DO.Student, bool>)(s => filter(s.ToBO())))
-            .Select(s => s?.ToBO())
-            .ToList();
+        return (from s in _dal.Student.ReadAll()
+                where s is not null && (filter == null || filter(s.ToBO()))
+                select s.ToBO()).ToList();
     }
 
     public List<BO.Question> StartTest(BO.Student student)
     {
-        DO.Test? test = _dal.Test.Read(student.Test_Id)
-        ?? throw new Exception($"Test with ID {student.Test_Id} does not exist.");
-
+        DO.Test? test;
+        try
+        {
+             test = _dal.Test.Read(student.Test_Id)
+            ?? throw new BlIdNotFoundException($"Test with ID {student.Test_Id} does not exist.");
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Test with ID {student.Test_Id} does not exist.", ex);
+        }
         var allList = _dal.Question.ReadAll(q => q is not null && q.Sub == test.Sub)
                                   .Select(q => q!.FillAnswers(_dal))
                                   .ToList();
@@ -106,6 +144,13 @@ foreach (var student in listStudents)
 
     public void Update(BO.Student student)
     {
-        _dal.Student.Update(student.ToDO());
+        if (student is null) throw new BL.BO.BlWrongInputException("Student cannot be null."); try
+        {
+            _dal.Student.Update(student.ToDO());
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Student with ID {student.Id} does not exist.", ex);
+        }
     }
 }

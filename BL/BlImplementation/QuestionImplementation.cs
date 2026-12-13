@@ -1,4 +1,5 @@
-﻿using BL.BO;
+﻿using BL.BlApi;
+using BL.BO;
 using DalApi;
 using DO;
 using System.Linq;
@@ -12,35 +13,65 @@ internal class QuestionImplementation : BlApi.IQuestion
 
     public int Create(BO.Question question)
     {
-        if (question is null) throw new ArgumentNullException(nameof(question));
+        if (question is null) throw new BL.BO.BlWrongInputException("Question cannot be null.");
+        if (question.answers is null || question.answers.Count == 0)
+            throw new BL.BO.BlWrongInputException("Question must have at least one answer.");
+        if (question.correcctAns < 0 || question.correcctAns >= question.answers.Count)
+            throw new BL.BO.BlWrongInputException(
+                $"correcctAns index {question.correcctAns} is out of range (0..{question.answers.Count - 1}).");
+
 
         int questionId = _dal.Question.Create(question.ToDO());
 
-        var newIds = new List<int>();
-        foreach (var ans in question.answers)
-            newIds.Add(_dal.Answer.Create(new DO.Answer(0, questionId, ans.Content ?? "")));
-
-        if (question.answers.Count > 0 && question.correcctAns >= 0 && question.correcctAns < newIds.Count)
+        var newIds = (from ans in question.answers
+                      select _dal.Answer.Create(new DO.Answer(0, questionId, ans.Content ?? "")))
+                 .ToList();
+        try
         {
-            DO.Question q = _dal.Question.Read(questionId)!;
-            _dal.Question.Update(q with { correcctAns = newIds[question.correcctAns] });
+            DO.Question doQuestion = _dal.Question.Read(questionId)!;
+            _dal.Question.Update(doQuestion with { correcctAns = newIds[question.correcctAns] });
         }
-        return questionId;
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Question with ID {questionId} does not exist.", ex);
+        }
+
+            return questionId;
     }
 
     public void Delete(int id)
     {
-        foreach (var a in _dal.Answer.ReadAll(a => a is not null && a.QuestionId == id))
-            _dal.Answer.Delete(a!.Id);
+        try
+        {
 
-        _dal.Question.Delete(id);
+           
+           
+
+            foreach (var a in _dal.Answer.ReadAll(a => a is not null && a.QuestionId == id))
+                _dal.Answer.Delete(a!.Id);
+
+
+            _dal.Question.Delete(id);
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Question with ID {id} does not exist.", ex);
+        }
     }
 
     public BO.Question? Read(int id)
     {
-        DO.Question q = _dal.Question.Read(id)
-            ?? throw new Exception($"Question with ID {id} does not exist.");
-        return q.FillAnswers(_dal);
+        DO.Question q;
+        try
+        {
+            q = _dal.Question.Read(id)
+             ?? throw new BL.BO.BlIdNotFoundException($"Question with ID {id} does not exist.");
+            return q.FillAnswers(_dal);
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Question with ID {id} does not exist.", ex);
+        }
     }
 
     public List<BO.Question?> ReadAll(Func<BO.Question, bool>? filter = null)
@@ -50,18 +81,42 @@ internal class QuestionImplementation : BlApi.IQuestion
             .Select(q => q!.FillAnswers(_dal))
             .Where(q => filter == null || filter(q))
             .Select(q => (BO.Question?)q)
-            .ToList();    }
+            .ToList();
+    }
 
     public void Update(BO.Question question)
     {
-        if (question is null) throw new ArgumentNullException(nameof(question));
+        if (question is null) throw new BL.BO.BlWrongInputException("Question cannot be null.");
+        if (question.answers is null || question.answers.Count == 0)
+            throw new BL.BO.BlWrongInputException("Question must have at least one answer.");
+        if (question.correcctAns < 0 || question.correcctAns >= question.answers.Count)
+            throw new BL.BO.BlWrongInputException(
+                $"correcctAns index {question.correcctAns} is out of range (0..{question.answers.Count - 1}).");
 
-        foreach (var a in _dal.Answer.ReadAll(a => a is not null && a.QuestionId == question.Id))
-            _dal.Answer.Delete(a!.Id);
+        try
+        {
+            // 1. מחיקת התשובות הישנות
+            foreach (var a in _dal.Answer.ReadAll(a => a is not null && a.QuestionId == question.Id))
+                _dal.Answer.Delete(a!.Id);
 
-        _dal.Question.Update(question.ToDO());
+            // 2. יצירת התשובות החדשות — תוך שמירת ה-ids שיצאו להן
 
-        foreach (var ans in question.answers)
-            _dal.Answer.Create(new DO.Answer(0, question.Id, ans.Content ?? ""));
+            var newIds = (from ans in question.answers
+                          select _dal.Answer.Create(new DO.Answer(0, question.Id, ans.Content ?? "")))
+                         .ToList();
+
+
+            // 3. עדכון השאלה עצמה — עם המרת index→id (כמו ב-Create)
+            DO.Question doQuestion = question.ToDO();
+            doQuestion = doQuestion with { correcctAns = newIds[question.correcctAns] };
+
+
+            _dal.Question.Update(doQuestion);
+        }
+        catch (DO.DalIdNotFoundException ex)
+        {
+            throw new BL.BO.BlIdNotFoundException($"Question with ID {question.Id} does not exist.", ex);
+        }
+
     }
 }
